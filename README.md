@@ -1,4 +1,4 @@
-# Glyph Mo — Font Studio
+# Glyph — Font Studio
 
 Design your own display font in the browser. A complete A–Z + 0–9 glyph set you can morph, tweak and export as a real font file.
 
