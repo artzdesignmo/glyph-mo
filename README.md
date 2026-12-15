@@ -17,8 +17,8 @@ Design your own display font in the browser. A complete A–Z + 0–9 glyph set 
 
 Open `index.html` in a browser. TTF export loads opentype.js from CDN on demand.
 
-## Part of OpenX
+## Part of Mountain Grey Lab
 
-Glyph Mo is Project 10 of the [OpenX series](https://openx-mo.vercel.app/) — an open-source lab by [artzdesignmo](https://github.com/artzdesignmo). MIT licensed.
+Glyph Mo is Project 10 of the [Mountain Grey Lab series](https://openx-mo.vercel.app/) — an open-source lab by [artzdesignmo](https://github.com/artzdesignmo). MIT licensed.
 
 ☕ [Buy Me a Coffee](https://buymeacoffee.com/whynotartmoney)
