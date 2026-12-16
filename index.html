@@ -57,8 +57,8 @@ input[type=range]{width:100%;accent-color:var(--ink)}
   <div id="gridWrap"><div id="grid"></div>
     <div id="setRow" style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
       <button class="chip on" data-set="upper" data-en="ABC · Uppercase" data-zh="ABC · 大寫">ABC · Uppercase</button>
-      <button class="chip" data-set="lower" data-en="abc · Lowercase" data-zh="abc · 小寫">abc · Lowercase</button>
-      <button class="chip" data-set="sym" data-en="#@ · Symbols" data-zh="#@ · 符號">#@ · Symbols</button>
+      <button class="chip" data-set="lower" data-en="abc · Lowercase · Pro" data-zh="abc · 小寫 · Pro">abc · Lowercase · Pro</button>
+      <button class="chip" data-set="sym" data-en="#@ · Symbols · Pro" data-zh="#@ · 符號 · Pro">#@ · Symbols · Pro</button>
     </div></div>
   <div id="editor">
     <h3 data-en="Selected" data-zh="揀中嘅字">Selected</h3>
@@ -78,12 +78,12 @@ input[type=range]{width:100%;accent-color:var(--ink)}
     <button class="btn ghost" id="upBtn" data-en="Upload image as this glyph" data-zh="上傳圖片做呢隻字">Upload image as this glyph</button>
     <input type="file" id="imgUp" accept="image/*">
     <button class="chip" id="clearImg" data-en="Clear custom image" data-zh="清除自訂圖">Clear custom image</button>
-    <button class="btn ghost" id="upSheetBtn" data-en="Upload full A-Z 0-9 sheet" data-zh="上傳成張 A-Z 0-9 圖">Upload full A-Z 0-9 sheet</button>
+    <button class="btn ghost" id="upSheetBtn" data-en="Upload full A-Z 0-9 sheet · Pro" data-zh="上傳成張 A-Z 0-9 圖 · Pro">Upload full A-Z 0-9 sheet · Pro</button>
     <input type="file" id="sheetUp" accept="image/*" style="display:none">
     <div class="note" data-en="Sheet layout follows the template (all sets, or just the current set): 6 columns, left→right, top→bottom." data-zh="格式圖跟範本排版（成份或而家呢一組）：6 欄，由左至右、由上至下。">Sheet layout: 6×6 grid, A–Z then 0–9, left→right top→bottom.</div>
     <div class="row">
-      <button class="chip" id="tplPrev" data-en="Preview template" data-zh="預覽格式圖">Preview template</button>
-      <button class="chip" id="tplDl" data-en="Download template" data-zh="下載格式圖">Download template</button>
+      <button class="chip" id="tplPrev" data-en="Preview template · Pro" data-zh="預覽格式圖 · Pro">Preview template · Pro</button>
+      <button class="chip" id="tplDl" data-en="Download template · Pro" data-zh="下載格式圖 · Pro">Download template · Pro</button>
     </div>
     <div id="tplOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center;padding:20px">
       <div style="background:var(--card);border-radius:16px;padding:16px;max-width:92vw;max-height:92vh;overflow:auto;position:relative">
@@ -93,12 +93,12 @@ input[type=range]{width:100%;accent-color:var(--ink)}
     </div>
     <h3 data-en="Export" data-zh="匯出">Export</h3>
     <button class="btn" id="expPng">PNG ↓</button>
-    <button class="btn" id="expJpg">JPG ↓</button>
-    <button class="btn" id="expTtf" data-en="TTF font ↓" data-zh="TTF 字體 ↓">TTF font ↓</button>
+    <button class="btn" id="expJpg">JPG ↓ · Pro</button>
+    <button class="btn" id="expTtf" data-en="TTF font ↓ · Pro" data-zh="TTF 字體 ↓ · Pro">TTF font ↓ · Pro</button>
     <button class="btn ghost" id="saveJson" data-en="Save design (JSON)" data-zh="儲存設計 (JSON)">Save design (JSON)</button>
     <button class="btn ghost" id="loadJson" data-en="Load design (JSON)" data-zh="載入設計 (JSON)">Load design (JSON)</button>
     <input type="file" id="jsonUp" accept=".json" style="display:none">
-    <div class="note" data-en="TTF is generated in-browser from traced glyph outlines (straight segments). TTF export is a Pro feature — one key unlocks all Mo tools." data-zh="TTF 係喺瀏覽器由字形輪廓即時生成（直線段）。TTF 匯出屬 Pro 功能 — 一條 key 解鎖全部 Mo 工具。">TTF is generated in-browser from traced glyph outlines (straight segments). For professional use, refine in a font editor.</div>
+    <div class="note" data-en="TTF is generated in-browser from traced glyph outlines (straight segments). Lowercase & symbol sets, sheet upload, templates, JPG and TTF export are Pro features — one key unlocks all Mountain Grey Lab tools." data-zh="TTF 係喺瀏覽器由字形輪廓即時生成（直線段）。小寫同符號字組、成張圖上傳、格式圖、JPG 同 TTF 匯出屬 Pro 功能 — 一條 key 解鎖全部 Mountain Grey Lab 工具。">TTF is generated in-browser from traced glyph outlines (straight segments). For professional use, refine in a font editor.</div>
   </div>
 </main>
 <script>
@@ -259,7 +259,7 @@ function switchSet(k){
   document.querySelectorAll('#setRow .chip').forEach(b=>b.classList.toggle('on',b.dataset.set===k));
   buildGrid();syncEditor();
 }
-document.querySelectorAll('#setRow .chip').forEach(b=>b.onclick=()=>switchSet(b.dataset.set));
+document.querySelectorAll('#setRow .chip').forEach(b=>b.onclick=()=>{const k=b.dataset.set;if(k==='upper')switchSet(k);else MGLPro.needPro(()=>switchSet(k));});
 const pv=document.getElementById('pv'),pvx=pv.getContext('2d');
 function drawPreview(){
   pvx.clearRect(0,0,300,300);
@@ -268,6 +268,7 @@ function drawPreview(){
 
 /* ---------- editor ---------- */
 const $=id=>document.getElementById(id);
+const isPro=()=>!!(window.MGLPro&&MGLPro.isPro());
 const morphRow=$('morphRow');
 MORPHS.forEach(m=>{
   const b=document.createElement('button');b.className='chip';b.dataset.id=m.id;
@@ -302,7 +303,7 @@ $('imgUp').onchange=e=>{
   img.src=URL.createObjectURL(f);
 };
 $('clearImg').onclick=()=>{S.glyphs[S.sel].img=null;refreshGrid();};
-$('upSheetBtn').onclick=()=>$('sheetUp').click();
+$('upSheetBtn').onclick=()=>MGLPro.needPro(()=>$('sheetUp').click());
 $('sheetUp').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const img=new Image();
@@ -357,7 +358,7 @@ function drawTemplate(){
   const x=cv.getContext('2d');
   x.fillStyle='#ffffff';x.fillRect(0,0,cv.width,cv.height);
   x.fillStyle='#111';x.font="700 22px 'Dela Gothic One',sans-serif";x.textAlign='center';
-  x.fillText('GLYPH MO — CHARSET TEMPLATE',cv.width/2,TPL_PAD+26);
+  x.fillText('GLYPH — CHARSET TEMPLATE',cv.width/2,TPL_PAD+26);
   for(const sec of lay.secs){
     const y0=sec.y;
     x.fillStyle='#111';x.font="700 18px 'Dela Gothic One',sans-serif";x.textAlign='left';
@@ -377,14 +378,14 @@ function drawTemplate(){
   }
   return cv;
 }
-$('tplPrev').onclick=()=>{drawTemplate();$('tplOverlay').style.display='flex';};
+$('tplPrev').onclick=()=>MGLPro.needPro(()=>{drawTemplate();$('tplOverlay').style.display='flex';});
 $('tplClose').onclick=()=>{$('tplOverlay').style.display='none';};
 $('tplOverlay').onclick=e=>{if(e.target.id==='tplOverlay')$('tplOverlay').style.display='none';};
-$('tplDl').onclick=()=>{
+$('tplDl').onclick=()=>MGLPro.needPro(()=>{
   const cv=drawTemplate();
   const a=document.createElement('a');a.download='glyph-mo-template.png';
   a.href=cv.toDataURL('image/png');a.click();
-};
+});
 
 /* ---------- contour trace: marching squares (outer + hole contours) ---------- */
 /* pure: bin grid (W*H, 1-cell border already included) -> contours in font coords */
@@ -479,18 +480,19 @@ document.body.appendChild($('tplOverlay'));
 /* ---------- export PNG/JPG ---------- */
 function exportSheet(type){
   const cols=6,cell=300,pad=40,sectH=54;
-  const rowsTotal=['upper','lower','sym'].reduce((a,k)=>a+Math.ceil(SETS[k].length/cols),0);
-  const Wc=cols*cell+pad*2,Hc=rowsTotal*cell+3*sectH+pad*2+60;
+  const secs=isPro()?['upper','lower','sym']:['upper'];
+  const rowsTotal=secs.reduce((a,k)=>a+Math.ceil(SETS[k].length/cols),0);
+  const Wc=cols*cell+pad*2,Hc=rowsTotal*cell+secs.length*sectH+pad*2+60;
   const c=document.createElement('canvas');c.width=Wc;c.height=Hc;
   const x=c.getContext('2d');
   const bg=getComputedStyle(document.body).getPropertyValue('--bg').trim();
   const ink=getComputedStyle(document.body).getPropertyValue('--ink').trim();
   x.fillStyle=type==='jpg'?'#ffffff':bg;x.fillRect(0,0,Wc,Hc);
   x.fillStyle=ink;x.font="700 28px 'Dela Gothic One',sans-serif";x.textAlign='center';
-  x.fillText('GLYPH MO — '+new Date().toISOString().slice(0,10),Wc/2,38);
+  x.fillText('GLYPH — '+new Date().toISOString().slice(0,10),Wc/2,38);
   let y=pad+60;
   const titles={upper:'UPPERCASE',lower:'LOWERCASE',sym:'SYMBOLS'};
-  for(const k of ['upper','lower','sym']){
+  for(const k of secs){
     x.fillStyle=ink;x.font="700 22px 'Dela Gothic One',sans-serif";x.textAlign='left';
     x.fillText(titles[k],pad,y+30);x.textAlign='center';
     y+=sectH;
@@ -506,7 +508,7 @@ function exportSheet(type){
   a.click();
 }
 $('expPng').onclick=()=>exportSheet('png');
-$('expJpg').onclick=()=>exportSheet('jpg');
+$('expJpg').onclick=()=>MGLPro.needPro(()=>exportSheet('jpg'));
 
 /* ---------- export TTF via opentype.js ---------- */
 let otLoaded=false;
@@ -517,61 +519,7 @@ function loadOT(cb){
   s.onload=()=>{otLoaded=true;cb();};s.onerror=()=>alert('Failed to load font engine');
   document.head.append(s);
 }
-/* ---------- MGL Pro gate (TTF export) ---------- */
-const PRO_API='https://openx-mo.vercel.app/api/pro/validate';
-const proFmt=k=>{const s=(k||'').trim();return /^OX1-[A-Z2-7]{8}-[A-Z2-7]{8}$/i.test(s)||/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);};
-async function proValidate(k){
-  const r=await fetch(PRO_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:(k||'').trim()})});
-  const j=await r.json();return !!j.valid;
-}
-async function proGate(next){
-  try{
-    if(localStorage.getItem('openx-pro-ok')==='1')return next();
-    const k=localStorage.getItem('openx-pro');
-    if(k&&proFmt(k)){
-      try{
-        if(await proValidate(k)){localStorage.setItem('openx-pro-ok','1');return next();}
-        localStorage.removeItem('openx-pro');
-      }catch(e){ /* offline: fall through to modal */ }
-    }
-  }catch(e){}
-  proModal(next);
-}
-function proModal(next){
-  let m=document.getElementById('proModal');
-  if(!m){
-    m=document.createElement('div');m.id='proModal';
-    m.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center;padding:20px';
-    m.innerHTML=`<div style="background:var(--card);border-radius:16px;padding:22px;max-width:400px;width:92vw;position:relative;color:var(--ink)">
-      <button id="proClose" style="position:absolute;top:8px;right:12px;border:none;background:none;font-size:22px;cursor:pointer;color:var(--ink)">×</button>
-      <h3 style="margin:0 0 8px" data-en="Pro feature" data-zh="Pro 功能">Pro feature</h3>
-      <p style="margin:0 0 12px;font-size:13px;line-height:1.55" data-en="TTF font export is an MGL Pro feature. Enter your Pro key once — it unlocks all Mo tools." data-zh="TTF 字體匯出係 MGL Pro 功能。輸入一次 Pro key，全部 Mo 工具一齊解鎖。">TTF font export is an MGL Pro feature. Enter your Pro key once — it unlocks all Mo tools.</p>
-      <input id="proKey" type="text" placeholder="Pro key" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:14px;text-transform:uppercase">
-      <div id="proMsg" style="font-size:12px;min-height:16px;margin:8px 0;color:#e11d48"></div>
-      <button class="btn" id="proUnlock" data-en="Unlock" data-zh="解鎖">Unlock</button>
-      <a href="https://buymeacoffee.com/whynotartmoney" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px;font-size:13px;color:var(--ink)" data-en="Get a Pro key →" data-zh="攞 Pro key →">Get a Pro key →</a>
-    </div>`;
-    document.body.appendChild(m);
-    if(typeof setLang==='function')setLang(S.lang);
-    m.addEventListener('click',e=>{if(e.target===m)m.style.display='none';});
-    document.getElementById('proClose').onclick=()=>{m.style.display='none';};
-    document.getElementById('proUnlock').onclick=async()=>{
-      const inp=document.getElementById('proKey'),msg=document.getElementById('proMsg');
-      const k=(inp.value||'').trim();
-      if(!proFmt(k)){msg.textContent=S.lang==='zh'?'Key 格式唔啱':'Invalid key format';return;}
-      msg.style.color='var(--ink)';msg.textContent=S.lang==='zh'?'驗證中…':'Verifying…';
-      try{
-        if(await proValidate(k)){
-          localStorage.setItem('openx-pro',k);localStorage.setItem('openx-pro-ok','1');
-          m.style.display='none';next&&next();
-        }else{msg.style.color='#e11d48';msg.textContent=S.lang==='zh'?'條 key 唔啱':'That key is not valid';}
-      }catch(e){msg.style.color='#e11d48';msg.textContent=S.lang==='zh'?'驗證要連線，請檢查網絡':'Verification needs a connection — check your network';}
-    };
-  }
-  m.style.display='flex';
-}
-
-$('expTtf').onclick=()=>proGate(()=>loadOT(()=>{
+$('expTtf').onclick=()=>MGLPro.needPro(()=>loadOT(()=>{
   try{
     // trace ALL sets (upper + lower + symbols), measure ink boxes
     const traced=[];
@@ -603,10 +551,10 @@ $('expTtf').onclick=()=>proGate(()=>loadOT(()=>{
       }
       glyphs.push(new opentype.Glyph({name:g.c,unicode:g.c.charCodeAt(0),advanceWidth:adv,path:p}));
     });
-    const font=new opentype.Font({familyName:'GlyphMo',styleName:'Regular',unitsPerEm:1000,ascender:800,descender:-200,glyphs});
+    const font=new opentype.Font({familyName:'Glyph',styleName:'Regular',unitsPerEm:1000,ascender:800,descender:-200,glyphs});
     const buf=font.toArrayBuffer();
     const blob=new Blob([buf],{type:'font/ttf'});
-    const a=document.createElement('a');a.download='GlyphMo.ttf';
+    const a=document.createElement('a');a.download='Glyph.ttf';
     a.href=URL.createObjectURL(blob);a.click();
   }catch(err){alert('TTF export failed: '+err.message);}
 }));
@@ -643,6 +591,131 @@ $('themeBtn').onclick=()=>{const cur=document.body.dataset.theme;setTheme(THEMES
 /* ---------- init ---------- */
 try{const t=localStorage.getItem('glyphmo-theme');if(t)setTheme(t);}catch(e){}
 document.fonts.ready.then(()=>{buildGrid();syncEditor();setLang('en');});
+document.addEventListener('DOMContentLoaded',()=>{
+  MGLPro.setFeatures(
+    ['Lowercase a–z set','Symbol set','Whole-sheet upload & slicing','Charset templates','JPG sheet export','TTF font export'],
+    ['小寫 a–z 字組','符號字組','成張圖上傳自動切片','字符格式圖範本','JPG 字表匯出','TTF 字體匯出']);
+  MGLPro.onChange(()=>{if(!isPro()&&S.cur!=='upper')switchSet('upper');});
+  MGLPro.init();
+});
+})();
+</script>
+<!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
+<style>
+#mglProOverlay{position:fixed;inset:0;background:rgba(20,22,26,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+#mglProOverlay.open{display:flex}
+#mglProCard{background:var(--panel,#fff);color:var(--ink,#1c1e22);border:1px solid var(--line,#d8dbe0);border-radius:16px;max-width:420px;width:100%;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25);font-family:inherit;position:relative}
+#mglProCard h2{margin:0 0 6px;font-size:22px}
+#mglProCard .mgl-sub{margin:0 0 14px;opacity:.75;font-size:14px;line-height:1.5}
+#mglProCard ul{margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.65}
+#mglProCard .mgl-prices{display:flex;gap:8px;margin:0 0 14px}
+#mglProCard .mgl-price{flex:1;border:1px solid var(--line,#d8dbe0);border-radius:10px;padding:10px 6px;text-align:center;font-size:13px}
+#mglProCard .mgl-price b{display:block;font-size:16px}
+#mglProCard .mgl-buy{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ink,#1c1e22);color:var(--panel,#fff);font-size:15px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+#mglProCard .mgl-keyrow{display:flex;gap:8px;margin-top:14px}
+#mglProCard input{flex:1;padding:10px;border:1px solid var(--line,#d8dbe0);border-radius:10px;font-size:14px;background:transparent;color:inherit;min-width:0}
+#mglProCard .mgl-unlock{padding:10px 16px;border:1px solid var(--line,#d8dbe0);border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:14px}
+#mglProCard .mgl-msg{min-height:18px;font-size:13px;margin-top:8px;opacity:.8}
+#mglProCard .mgl-close{position:absolute;top:10px;right:14px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit;opacity:.6}
+</style>
+<div id="mglProOverlay" role="dialog" aria-modal="true">
+  <div id="mglProCard">
+    <button class="mgl-close" id="mglProClose" aria-label="Close">×</button>
+    <h2>MGL Pro</h2>
+    <p class="mgl-sub" id="mglProSub"></p>
+    <ul id="mglProFeatures"></ul>
+    <div class="mgl-prices">
+      <div class="mgl-price"><b>US$9.99</b><span data-mgl="perMonth"></span></div>
+      <div class="mgl-price"><b>US$88</b><span data-mgl="perYear"></span></div>
+      <div class="mgl-price"><b>US$166</b><span data-mgl="lifetime"></span></div>
+    </div>
+    <a class="mgl-buy" id="mglProBuy" href="https://openx-mo.vercel.app/pricing.html" target="_blank" rel="noopener"></a>
+    <div class="mgl-keyrow">
+      <input id="mglProKey" type="text" autocomplete="off" spellcheck="false">
+      <button class="mgl-unlock" id="mglProUnlock"></button>
+    </div>
+    <div class="mgl-msg" id="mglProMsg"></div>
+  </div>
+</div>
+<script>
+window.MGLPro = (function () {
+  var VALIDATE = 'https://openx-mo.vercel.app/api/pro/validate';
+  var KEY = 'mgl-pro-key', TS = 'mgl-pro-validated-at';
+  var pro = false, listeners = [], features = { en: [], zh: [] };
+  var T = {
+    en: { sub: 'One key unlocks Pro in every Mountain Grey Lab tool. Enter the same key in each tool to unlock it there.',
+      perMonth: '/ month', perYear: '/ year', lifetime: 'lifetime', buy: 'Get MGL Pro',
+      keyPh: 'Paste your Pro key', unlock: 'Unlock', checking: 'Checking…',
+      ok: 'Unlocked. Thank you!', bad: 'That key did not validate. Check it and try again.',
+      offline: 'Could not reach the validation server. Try again when online.' },
+    zh: { sub: '一條 key 解鎖所有 Mountain Grey Lab 工具嘅 Pro。喺每個工具輸入同一條 key 即可解鎖。',
+      perMonth: '/ 月', perYear: '/ 年', lifetime: '終身', buy: '購買 MGL Pro',
+      keyPh: '貼上你嘅 Pro key', unlock: '解鎖', checking: '驗證中…',
+      ok: '已解鎖，多謝支持！', bad: '呢條 key 驗證唔到，檢查後再試。',
+      offline: '連唔到驗證伺服器，上線後再試。' }
+  };
+  function lang() {
+    try { var l = localStorage.getItem('openx-lang'); if (l === 'zh' || l === 'en') return l; } catch (e) {}
+    return (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+  function storedKey() {
+    try { return localStorage.getItem(KEY) || localStorage.getItem('openx-pro') || ''; } catch (e) { return ''; }
+  }
+  function setPro(v) {
+    if (pro !== v) { pro = v; listeners.forEach(function (f) { try { f(pro); } catch (e) {} }); }
+  }
+  function validate(key) {
+    return fetch(VALIDATE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return !!(d && d.valid); });
+  }
+  function saveKey(k) {
+    try { localStorage.setItem(KEY, k); localStorage.setItem(TS, String(Date.now())); } catch (e) {}
+  }
+  function init() {
+    var k = storedKey(); if (!k) return;
+    var ts = 0; try { ts = +localStorage.getItem(TS) || 0; } catch (e) {}
+    if (Date.now() - ts < 24 * 3600 * 1000) { setPro(true); return; }
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); }
+      else { try { localStorage.removeItem(KEY); localStorage.removeItem(TS); } catch (e) {} setPro(false); }
+    }).catch(function () { setPro(true); }); // offline grace for an existing key
+  }
+  function render() {
+    var t = T[lang()];
+    document.getElementById('mglProSub').textContent = t.sub;
+    document.querySelectorAll('[data-mgl]').forEach(function (el) { el.textContent = t[el.getAttribute('data-mgl')]; });
+    document.getElementById('mglProBuy').textContent = t.buy;
+    document.getElementById('mglProKey').placeholder = t.keyPh;
+    document.getElementById('mglProUnlock').textContent = t.unlock;
+    var ul = document.getElementById('mglProFeatures'); ul.innerHTML = '';
+    (features[lang()] || []).forEach(function (f) {
+      var li = document.createElement('li'); li.textContent = f; ul.appendChild(li);
+    });
+  }
+  function open() { render(); document.getElementById('mglProOverlay').classList.add('open'); }
+  function close() { document.getElementById('mglProOverlay').classList.remove('open'); }
+  document.getElementById('mglProClose').addEventListener('click', close);
+  document.getElementById('mglProOverlay').addEventListener('click', function (e) { if (e.target === this) close(); });
+  document.getElementById('mglProUnlock').addEventListener('click', function () {
+    var t = T[lang()], msg = document.getElementById('mglProMsg');
+    var k = document.getElementById('mglProKey').value.trim();
+    if (!k) return;
+    msg.textContent = t.checking;
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); msg.textContent = t.ok; setTimeout(close, 700); }
+      else msg.textContent = t.bad;
+    }).catch(function () { msg.textContent = t.offline; });
+  });
+  return {
+    init: init,
+    isPro: function () { return pro; },
+    onChange: function (f) { listeners.push(f); },
+    setFeatures: function (en, zh) { features = { en: en || [], zh: zh || en || [] }; },
+    open: open,
+    needPro: function (fn) { if (pro) { if (fn) fn(); return true; } open(); return false; }
+  };
 })();
 </script>
 </body>
